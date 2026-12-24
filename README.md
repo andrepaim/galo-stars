@@ -101,6 +101,8 @@ On [Galo Stars](https://galo-stars.web.app/), open the crest, choose **Área dos
   <a href="screenshots/spark/catalogo-spark15.png"><img src="screenshots/spark/catalogo-spark15.png" width="270" alt="Prize catalog with stock and matchday rewards"></a>
 </p>
 
+For [automatic PS5 delivery](firebase/ops/ps5/README.md), configure one prize with the optional worker. Tap **Aprovar** as usual. The worker adds an hour to today's allowance and marks the prize delivered after confirmation. Leave **Marcar como entregue** and **Estornar pedido** alone while it runs.
+
 ## Track progress
 
 Tap the gold balance or **Conta e opções → Meu progresso**. See today's approvals, the weekly calendar, badges and a streak of days with approvals. The weekly goal is five active days. The statement includes earnings, purchases and refunds. [How goals and totals work](docs/android/spark-progress.md)

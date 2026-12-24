@@ -743,9 +743,11 @@ service cloud.firestore {
             && (reviewsReward(resource.data, request.resource.data)
               && (request.resource.data.status == 'declined' || newRewardLedger(familyId, resource.data.requestId)
                 && getAfter(rewardLedgerPath(familyId, resource.data.requestId)).data.rewardId == rewardId)
-              || deliversReward(resource.data, request.resource.data)
-              || (refundsReward(resource.data, request.resource.data) && newRewardRefund(familyId, resource.data.requestId)
-                && getAfter(rewardRefundPath(familyId, resource.data.requestId)).data.rewardId == rewardId)));
+              // Only the trusted delivery worker can create or clear this lock.
+              || (!exists(/databases/$(database)/documents/families/$(familyId)/rewardDeliveryLocks/$(resource.data.requestId))
+                && (deliversReward(resource.data, request.resource.data)
+                  || (refundsReward(resource.data, request.resource.data) && newRewardRefund(familyId, resource.data.requestId)
+                    && getAfter(rewardRefundPath(familyId, resource.data.requestId)).data.rewardId == rewardId)))));
     }
 
     match /families/{familyId}/rewardRequestHistory/{requestId} {
