@@ -101,7 +101,7 @@ On [Galo Stars](https://galo-stars.web.app/), open the crest, choose **Área dos
   <a href="screenshots/spark/catalogo-spark15.png"><img src="screenshots/spark/catalogo-spark15.png" width="270" alt="Prize catalog with stock and matchday rewards"></a>
 </p>
 
-For [automatic PS5 delivery](firebase/ops/ps5/README.md), configure one prize with the optional worker. Tap **Aprovar** as usual. The worker adds an hour to today's allowance and marks the prize delivered after confirmation. Leave **Marcar como entregue** and **Estornar pedido** alone while it runs.
+For [automatic PS5 delivery](firebase/ops/ps5/README.md), configure one prize with the optional worker. Tap **Aprovar** as usual. The worker adds an hour to today's allowance and marks the prize delivered after confirmation. Leave **Marcar como entregue** and **Estornar pedido** alone while it runs, unless its log says it cannot deliver the approval.
 
 ## Track progress
 

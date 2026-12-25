@@ -1,6 +1,6 @@
 # Grant an hour of PS5 playtime on approval
 
-Run this optional worker on one trusted, always-on computer. It listens for one child's request for one prize approved by one parent, using the existing Android and web approval flow. It needs no Firebase plan change. The normal approval spends the stars. The worker only handles delivery.
+Run this optional worker on one trusted, always-on computer. It listens for one child's request for one prize approved by a configured parent, using the existing Android and web approval flow. It needs no Firebase plan change. The normal approval spends the stars. The worker only handles delivery.
 
 **An hour means 60 extra minutes of today's allowance.** If the child has 15 minutes left, approval brings that to 75. Playable hours and the weekly schedule stay in effect. Unused time expires at midnight. The grant applies to the child's account across consoles.
 
@@ -22,7 +22,7 @@ python firebase/ops/ps5/worker.py login
 ```
 
 4. At the hidden prompt use the family manager's NPSSO from the [Sony session page](https://ca.account.sony.com/api/v1/ssocookie) after signing in to PlayStation. The command lists child online IDs and numeric account IDs. It stores refreshed tokens locally in `~/.config/galo-routine/ps5-session.json` with mode 0600. Keep this file outside backups shared with others.
-5. Create `~/.config/galo-routine/ps5.env` with mode 0600. Replace all five placeholders. Find the two Google user UIDs under Firebase Authentication. Open `memberships/{childUid}` in Firestore for the family ID and `families/{familyId}/rewardCatalog` for the prize document ID. Use the numeric account ID from login. For a service account key, also set `GOOGLE_APPLICATION_CREDENTIALS` to its absolute path outside the repository.
+5. Create `~/.config/galo-routine/ps5.env` with mode 0600. Replace all five placeholders. Find the Google user UIDs under Firebase Authentication. List every parent who approves prizes in `GALO_PS5_REVIEWER_UID`, separated by commas without spaces. An approval from anyone else spends the stars but is not delivered. Open `memberships/{childUid}` in Firestore for the family ID and `families/{familyId}/rewardCatalog` for the prize document ID. Use the numeric account ID from login. For a service account key, also set `GOOGLE_APPLICATION_CREDENTIALS` to its absolute path outside the repository.
 
 ```sh
 GALO_SPARK_FAMILY_ID=familyId
@@ -56,8 +56,10 @@ journalctl --user -u galo-ps5 -f
 
 Have the child request the prize, then tap **Aprovar** once. Verify the extra hour in PlayStation Family and refresh **Prêmios** for **Prêmio entregue**. No extra tap is needed. Another approved request adds another hour.
 
-* If delivery stalls, check the service log. Before a write the worker checks the matching debit and rechecks the approval in a transaction. It retries read failures every two minutes. It skips previous days and the last two minutes before midnight in São Paulo. Stop the service and rerun `login` and `check` if the session expires.
-* If the worker reports a locked delivery, **stop the service**. Find the current `requestId` under `families/{familyId}/rewardRequests/{rewardId}`. The corresponding `families/{familyId}/rewardDeliveryLocks/{requestId}` contains the intended total daily limit in seconds and the attempt time. The worker leaves this lock after a timeout, crash or unconfirmed result to prevent a second grant. Check Sony's actual limit and usage for that day before acting. Leave the lock in place while uncertain.
+* If delivery stalls, check the service log. Before a write the worker checks the matching debit and rechecks the approval in a transaction. It retries read failures every two minutes. It skips previous days and the last two minutes before midnight in São Paulo. The log names the setting to fix.
+* The worker renews and checks the PSN login once a day, and warns during the last week before it expires. Stop the service and rerun `login` and `check` if that happens.
+* An approval from a previous day, too close to midnight or from a parent who is not configured is never delivered. The stars stay spent and the log repeats the reason until you tap **Estornar pedido** or deliver manually and mark delivered. The worker can keep running for this, because no lock exists.
+* If the worker reports a locked delivery, **stop the service**. Find the current `requestId` under `families/{familyId}/rewardRequests/{rewardId}`. The corresponding `families/{familyId}/rewardDeliveryLocks/{requestId}` contains the intended total daily limit in seconds and the attempt time. After a write the worker reads the limit up to five times, since Sony may update it late. It leaves this lock after a timeout, crash or unconfirmed result to prevent a second grant. Check Sony's actual limit and usage for that day before acting. Leave the lock in place while uncertain.
 * Once resolved, with the worker still stopped, delete only that lock in the Firestore console. If granted, tap **Marcar como entregue**. Otherwise use **Estornar pedido** to return the stars or deliver manually and mark delivered. Confirm the request is closed before restarting. Stop the service during household restores and reconcile pending deliveries before restarting.
 
 Run the tests from the repo root with dependencies installed and the virtual environment active. They use a simulated PSN transport and a local Firestore emulator.
