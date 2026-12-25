@@ -317,3 +317,25 @@ test('legacy approved requests can be refunded without allocating stock, while d
   await assertSucceeds(repeat(child, 'film', completed, randomUUID()));
   assert.equal((await read(child, history(delivered))).get('status'), 'delivered');
 });
+
+test('a worker claim excludes manual delivery and refunds only for that request', async () => {
+  const child = client('child');
+  const parent = client('parent');
+  const id = randomUUID();
+  const lock = `${family}/rewardDeliveryLocks/${id}`;
+  await redeem(child, 'film', id);
+  await approvals(parent, 'parent', 'film', id).commit();
+  await assertFails(setDoc(doc(parent, lock), { target: 3600 }));
+  await seed({ [lock]: { target: 3600 } });
+  await assertFails(read(child, lock));
+  await assertFails(updateDoc(doc(parent, request('film')), {
+    status: 'delivered', deliveredBy: 'parent', deliveredAt: serverTimestamp(),
+  }));
+  await assertFails(refunds(parent, 'parent', 'film', id).commit());
+  await env.withSecurityRulesDisabled(context => {
+    const batch = writeBatch(context.firestore());
+    batch.delete(doc(context.firestore(), lock));
+    return batch.commit();
+  });
+  await assertSucceeds(refunds(parent, 'parent', 'film', id).commit());
+});

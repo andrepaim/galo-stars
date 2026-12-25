@@ -1,0 +1,15 @@
+[Unit]
+Description=Galo Stars PS5 prize delivery
+
+[Service]
+EnvironmentFile=%h/.config/galo-routine/ps5.env
+WorkingDirectory=%h/src/galo-stars
+ExecStart=%h/.local/share/galo-ps5/bin/python firebase/ops/ps5/worker.py run
+Restart=on-failure
+RestartSec=60
+UMask=0077
+NoNewPrivileges=yes
+LimitCORE=0
+
+[Install]
+WantedBy=default.target

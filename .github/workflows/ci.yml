@@ -25,6 +25,14 @@ jobs:
       - name: Verify Spark access rules and enrollment in emulators
         run: npm --prefix firebase run test:emulator
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test PS5 delivery with simulated PlayStation responses
+        run: |
+          python -m pip install -r firebase/ops/ps5/requirements.txt
+          firebase/node_modules/.bin/firebase emulators:exec --only firestore --project demo-galo-spark 'cd firebase/ops/ps5 && python -m unittest -v'
+
   spark-web:
     runs-on: ubuntu-24.04
     defaults:
